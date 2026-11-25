@@ -107,6 +107,54 @@ def test_unquoted_on_and_time():
     assert any("at was read as a number" in message for message in messages)
 
 
+def test_unquoted_state_not_to_and_not_from():
+    text = textwrap.dedent(
+        """
+        - id: kitchen
+          alias: Kitchen
+          triggers:
+            - trigger: state
+              entity_id: light.kitchen
+              not_from: on
+              not_to: off
+          conditions:
+            - condition: state
+              entity_id: light.kitchen
+              state: on
+          actions:
+            - action: light.turn_off
+              target:
+                entity_id: light.kitchen
+          variables:
+            state: true
+        """
+    )
+    messages = [issue.message for issue in check_text(text)]
+    assert "not_from is a boolean; quote it if you meant \"on\" or \"off\"" in messages
+    assert "not_to is a boolean; quote it if you meant \"on\" or \"off\"" in messages
+    assert "state is a boolean; quote it if you meant \"on\" or \"off\"" in messages
+    assert messages.count("state is a boolean; quote it if you meant \"on\" or \"off\"") == 1
+
+
+def test_quoted_state_fields_pass():
+    text = textwrap.dedent(
+        """
+        - id: kitchen
+          alias: Kitchen
+          trigger:
+            - platform: state
+              entity_id: light.kitchen
+              not_from: "on"
+              not_to: "off"
+          action:
+            - service: light.turn_off
+              target:
+                entity_id: light.kitchen
+        """
+    )
+    assert check_text(text) == []
+
+
 def test_quoted_on_passes():
     text = textwrap.dedent(
         """

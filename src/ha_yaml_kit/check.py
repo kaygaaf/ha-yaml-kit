@@ -147,12 +147,25 @@ def _check_mode(item: dict, where: str, issues: list[Issue]) -> None:
         issues.append(Issue(where, f"mode must be one of {allowed}"))
 
 
+_ON_OFF = ("to", "from", "not_to", "not_from")
+
+
+def _state_match(item: dict) -> bool:
+    kind = item.get("condition") or item.get("trigger") or item.get("platform")
+    return kind == "state"
+
+
 def _check_values(value, where: str, issues: list[Issue]) -> None:
     if isinstance(value, dict):
         for key, inner in value.items():
-            if key in {"to", "from"} and isinstance(inner, bool):
+            if key in _ON_OFF and isinstance(inner, bool):
                 issues.append(
                     Issue(where, f"{key} is a boolean; quote it if you meant \"on\" or \"off\"")
+                )
+                continue
+            if key == "state" and isinstance(inner, bool) and _state_match(value):
+                issues.append(
+                    Issue(where, "state is a boolean; quote it if you meant \"on\" or \"off\"")
                 )
                 continue
             if key in {"at", "for"} and isinstance(inner, int) and not isinstance(inner, bool):

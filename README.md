@@ -35,7 +35,7 @@ HA will make up an id and an alias if you leave them out. This check still asks 
 
 It also warns about two YAML 1.1 things. HA still parses YAML the old way.
 
-- `to: on` and `from: off` turn into booleans. Quote them (`"on"`, `"off"`).
+- `to: on`, `from: off`, `not_to: off`, `not_from: on`, and `state: on` on a state trigger or condition turn into booleans. Quote them (`"on"`, `"off"`). A `state: true` under `variables` is left alone.
 - `at: 18:00:00` and `for: 00:01:00` turn into numbers. Quote the time.
 
 If you set `mode`, use `single`, `restart`, `queued`, or `parallel`.
