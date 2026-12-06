@@ -6,7 +6,13 @@ You already run HA. This is for editing automations in a file instead of clickin
 
 ## Install
 
-Python 3.9 or newer. From a checkout of this repo:
+Requires Python 3.9 or newer. Install the CLI from GitHub with pipx:
+
+```bash
+pipx install git+https://github.com/kaygaaf/ha-yaml-kit
+```
+
+If you already have a checkout, run this from the repo directory:
 
 ```bash
 pip install .
