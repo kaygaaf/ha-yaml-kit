@@ -134,6 +134,8 @@ def _check_block(item: dict, names: tuple[str, str], where: str, issues: list[Is
         for index, entry in enumerate(value, start=1):
             if not isinstance(entry, dict):
                 issues.append(Issue(where, f"{key} item {index} should be a mapping"))
+            elif not entry:
+                issues.append(Issue(where, f"{key} item {index} is empty"))
         return
     issues.append(Issue(where, f"{key} should be a list or a mapping"))
 

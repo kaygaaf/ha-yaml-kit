@@ -194,6 +194,17 @@ def test_empty_mapping_block():
     assert "action is empty" in messages
 
 
+@pytest.mark.parametrize("key", ["trigger", "triggers", "action", "actions"])
+def test_empty_mapping_in_block_list(key):
+    item = _automation()
+    entry = item.pop(key.rstrip("s"))[0]
+    item[key] = [entry, {}]
+    issues = check_data([item])
+    assert [(issue.where, issue.message) for issue in issues] == [
+        ("item 1", f"{key} item 2 is empty"),
+    ]
+
+
 def test_id_must_be_string():
     issues = check_data([_automation(id=3)])
     assert any(issue.message == "id must be a string" for issue in issues)
