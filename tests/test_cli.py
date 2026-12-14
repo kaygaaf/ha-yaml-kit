@@ -30,6 +30,15 @@ def test_check_reports_problems(tmp_path, capsys):
     assert str(path) in out
 
 
+def test_check_invalid_date_is_a_yaml_problem(tmp_path, capsys):
+    path = tmp_path / "automations.yaml"
+    path.write_text("- id: 2026-02-30\n", encoding="utf-8")
+    assert main(["check", str(path)]) == 1
+    captured = capsys.readouterr()
+    assert captured.out.startswith(f"{path}: invalid YAML: ")
+    assert captured.err == ""
+
+
 def test_check_missing_file(tmp_path, capsys):
     path = tmp_path / "nope.yaml"
     assert main(["check", str(path)]) == 2
