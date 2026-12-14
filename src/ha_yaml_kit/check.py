@@ -34,7 +34,8 @@ def format_issue(path: str, issue: Issue) -> str:
 def check_text(text: str) -> list[Issue]:
     try:
         docs = list(yaml.safe_load_all(text))
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, ValueError) as exc:
+        # PyYAML raises ValueError for impossible dates such as 2026-02-30.
         detail = str(exc).strip().splitlines()
         line = detail[0] if detail else "could not parse"
         return [Issue("", f"invalid YAML: {line}")]

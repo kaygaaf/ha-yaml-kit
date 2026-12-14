@@ -28,7 +28,7 @@ pip install .
 ha-yaml-kit check automations.yaml
 ```
 
-No output means it looks fine. Problems print to stdout and the command exits 1. A missing path exits 2. Pass `-` to read stdin.
+No output means it looks fine. Problems print to stdout and the command exits 1. That includes invalid dates like `2026-02-30`. If you meant a text ID, quote it: `id: "2026-02-30"`. A missing path exits 2. Pass `-` to read stdin.
 
 ```
 automations.yaml: item 2: missing alias
