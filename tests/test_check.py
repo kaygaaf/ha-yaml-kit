@@ -136,6 +136,29 @@ def test_unquoted_state_not_to_and_not_from():
     assert messages.count("state is a boolean; quote it if you meant \"on\" or \"off\"") == 1
 
 
+def test_state_lists_flag_only_unquoted_entries():
+    text = textwrap.dedent(
+        """
+        - id: porch
+          alias: Porch
+          triggers:
+            - trigger: state
+              entity_id: switch.porch
+              to: ["on", off]
+          conditions:
+            - condition: state
+              entity_id: light.porch
+              state: [on, "off"]
+          actions: [{action: light.turn_on}]
+          variables: {state: [true], to: [false], from: true}
+        """
+    )
+    assert [issue.message for issue in check_text(text)] == [
+        'to item 2 is a boolean; quote it if you meant "on" or "off"',
+        'state item 1 is a boolean; quote it if you meant "on" or "off"',
+    ]
+
+
 def test_quoted_state_fields_pass():
     text = textwrap.dedent(
         """

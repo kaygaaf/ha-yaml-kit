@@ -161,16 +161,14 @@ def _state_match(item: dict) -> bool:
 def _check_values(value, where: str, issues: list[Issue]) -> None:
     if isinstance(value, dict):
         for key, inner in value.items():
-            if key in _ON_OFF and isinstance(inner, bool):
-                issues.append(
-                    Issue(where, f"{key} is a boolean; quote it if you meant \"on\" or \"off\"")
-                )
-                continue
-            if key == "state" and isinstance(inner, bool) and _state_match(value):
-                issues.append(
-                    Issue(where, "state is a boolean; quote it if you meant \"on\" or \"off\"")
-                )
-                continue
+            if (key in _ON_OFF or key == "state") and _state_match(value):
+                hint = 'is a boolean; quote it if you meant "on" or "off"'
+                if isinstance(inner, bool):
+                    issues.append(Issue(where, f"{key} {hint}"))
+                elif isinstance(inner, list):
+                    for index, entry in enumerate(inner, start=1):
+                        if isinstance(entry, bool):
+                            issues.append(Issue(where, f"{key} item {index} {hint}"))
             if key in {"at", "for"} and isinstance(inner, int) and not isinstance(inner, bool):
                 issues.append(Issue(where, f"{key} was read as a number; quote the time"))
                 continue
