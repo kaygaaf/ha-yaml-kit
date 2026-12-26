@@ -39,6 +39,36 @@ def test_check_invalid_date_is_a_yaml_problem(tmp_path, capsys):
     assert captured.err == ""
 
 
+def test_check_duplicate_actions(monkeypatch, capsys):
+    text = """- id: porch
+  alias: Porch
+  triggers: [{trigger: time, at: '18:00'}]
+  actions: [{action: light.turn_on}]
+  'actions': [{action: switch.turn_on}]
+"""
+    monkeypatch.setattr(sys, "stdin", io.StringIO(text))
+    assert main(["check", "-"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == "-: invalid YAML: duplicate key 'actions' on line 5 (first on line 4)\n"
+    assert captured.err == ""
+
+
+def test_check_allows_overriding_merged_keys(monkeypatch, capsys):
+    text = """- &porch
+  id: porch
+  alias: Porch
+  triggers: [{trigger: time, at: '18:00'}]
+  actions: [{action: light.turn_on}]
+- <<: *porch
+  id: hall
+  alias: Hall
+  actions: [{action: switch.turn_on}]
+"""
+    monkeypatch.setattr(sys, "stdin", io.StringIO(text))
+    assert main(["check", "-"]) == 0
+    assert capsys.readouterr().out == ""
+
+
 def test_check_missing_file(tmp_path, capsys):
     path = tmp_path / "nope.yaml"
     assert main(["check", str(path)]) == 2

@@ -39,6 +39,8 @@ HA will make up an id and an alias if you leave them out. This check still asks 
 
 `trigger` or `triggers` both work. Same for `action` and `actions`. One mapping is fine. A list is fine. An empty one (`[]` or `{}`) gets flagged. A blank file still has to be a list. Don't put `trigger` and `triggers` on the same automation.
 
+If you write `actions:` twice in one automation, the second block can replace the first. Put both actions in one list. The checker reports both line numbers for repeated string keys in the same mapping. You can still override defaults inherited through `<<`.
+
 It also warns about two YAML 1.1 things. HA still parses YAML the old way.
 
 - `to: on`, `from: off`, `not_to: off`, `not_from: on`, and `state: on` on a state trigger or condition turn into booleans. Quote them (`"on"`, `"off"`). Quote each state in a list too, as in `to: ["on", "off"]`. The checker tells you which list item needs quotes. It leaves booleans like `state: true` under `variables` alone.
