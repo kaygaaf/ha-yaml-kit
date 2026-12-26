@@ -31,9 +31,26 @@ def format_issue(path: str, issue: Issue) -> str:
     return f"{path}: {issue.message}"
 
 
+class _AutomationLoader(yaml.SafeLoader):
+    def compose_mapping_node(self, anchor):
+        # Check explicit keys before PyYAML folds in defaults from << merges.
+        node = super().compose_mapping_node(anchor)
+        seen: dict[str, int] = {}
+        for key, _ in node.value:
+            if key.tag != self.DEFAULT_SCALAR_TAG or not isinstance(key, yaml.ScalarNode):
+                continue
+            line = key.start_mark.line + 1
+            if key.value in seen:
+                raise yaml.YAMLError(
+                    f"duplicate key {key.value!r} on line {line} (first on line {seen[key.value]})"
+                )
+            seen[key.value] = line
+        return node
+
+
 def check_text(text: str) -> list[Issue]:
     try:
-        docs = list(yaml.safe_load_all(text))
+        docs = list(yaml.load_all(text, Loader=_AutomationLoader))
     except (yaml.YAMLError, ValueError) as exc:
         # PyYAML raises ValueError for impossible dates such as 2026-02-30.
         detail = str(exc).strip().splitlines()
