@@ -44,7 +44,7 @@ If you write `actions:` twice in one automation, the second block can replace th
 It also warns about two YAML 1.1 things. HA still parses YAML the old way.
 
 - `to: on`, `from: off`, `not_to: off`, `not_from: on`, and `state: on` on a state trigger or condition turn into booleans. Quote them (`"on"`, `"off"`). Quote each state in a list too, as in `to: ["on", "off"]`. The checker tells you which list item needs quotes. It leaves booleans like `state: true` under `variables` alone.
-- `at: 18:00:00` and `for: 00:01:00` turn into numbers. Quote the time.
+- YAML reads `at: 18:00:00` and `for: 1:00:00` as numbers. Quote each time, even in a list: `at: ["07:00:00", "18:00:00"]`. For time triggers, the checker points out which list items it read as numbers.
 
 If you set `mode`, use `single`, `restart`, `queued`, or `parallel`.
 

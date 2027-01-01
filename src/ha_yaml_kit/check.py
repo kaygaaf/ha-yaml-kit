@@ -186,6 +186,12 @@ def _check_values(value, where: str, issues: list[Issue]) -> None:
                     for index, entry in enumerate(inner, start=1):
                         if isinstance(entry, bool):
                             issues.append(Issue(where, f"{key} item {index} {hint}"))
+            if key == "at" and isinstance(inner, list) and (
+                value.get("trigger") == "time" or value.get("platform") == "time"
+            ):
+                for index, entry in enumerate(inner, start=1):
+                    if isinstance(entry, int) and not isinstance(entry, bool):
+                        issues.append(Issue(where, f"at item {index} was read as a number; quote the time"))
             if key in {"at", "for"} and isinstance(inner, int) and not isinstance(inner, bool):
                 issues.append(Issue(where, f"{key} was read as a number; quote the time"))
                 continue
