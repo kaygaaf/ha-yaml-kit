@@ -195,6 +195,27 @@ def test_quoted_on_passes():
     assert check_text(text) == []
 
 
+@pytest.mark.parametrize("kind", ["trigger", "platform"])
+def test_time_list_reports_only_numeric_times(kind):
+    text = textwrap.dedent(
+        f"""
+        - id: porch
+          alias: Porch
+          trigger:
+            - {kind}: time
+              at: ["07:00:00", 18:00:00, input_datetime.bedtime, 23:00:00]
+          variables:
+            at: [1, 2]
+          action:
+            - service: switch.turn_on
+        """
+    )
+    assert [issue.message for issue in check_text(text)] == [
+        "at item 2 was read as a number; quote the time",
+        "at item 4 was read as a number; quote the time",
+    ]
+
+
 def test_invalid_yaml():
     issues = check_text(":\n  - [")
     assert issues[0].message.startswith("invalid YAML:")
